@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Explore MiniLang with the MiniCC compiler playground.">
+  <title>MiniCC Playground · Arnab Pratim Barman</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./config.js"></script>
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to compiler</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="#main" aria-label="MiniCC Playground home">
+        <span class="brand-mark" aria-hidden="true">M<span>.</span></span>
+        <span class="brand-name">MiniCC<span>PLAYGROUND</span></span>
+      </a>
+      <nav class="header-links" aria-label="Project links">
+        <span id="compiler-version" class="version-chip">MiniCC · checking version</span>
+        <button id="connection-status" class="connection-status" data-state="checking"
+          type="button" aria-label="Retry backend connection" title="Check backend connection">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="connection-label">Connecting</span>
+        </button>
+        <a class="header-link github-link" href="https://github.com/whoisarnab/compiler"
+          target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="intro page-wrap">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> C++20 · EDUCATIONAL COMPILER</p>
+        <div class="intro-row">
+          <div>
+            <h1>MiniCC <span>Playground.</span></h1>
+            <p class="intro-copy">Write MiniLang, compile it with the real MiniCC backend, and explore each stage of its compilation pipeline.</p>
+          </div>
+          <div class="intro-badge"><span class="badge-symbol">&lt;/&gt;</span><span>LEX · PARSE · ANALYZE · GENERATE</span></div>
+        </div>
+      </section>
+
+      <section class="playground page-wrap" aria-label="MiniCC interactive compiler">
+        <div id="connection-alert" class="connection-alert" role="alert" hidden>
+          <div>
+            <strong>Compiler backend unavailable</strong>
+            <p id="connection-message">Check the API address and try reconnecting.</p>
+          </div>
+          <button id="retry-button" class="retry-button" type="button">Retry connection</button>
+        </div>
+
+        <div class="workspace-toolbar">
+          <div class="workspace-file">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="file-mark" aria-hidden="true">λ</span>
+            <span>main.ml</span>
+            <span class="file-type">MINILANG</span>
+          </div>
+          <div class="toolbar-actions">
+            <label class="example-select-wrap">
+              <span class="sr-only">Example program</span>
+              <select id="example-select">
+                <option value="">Choose example…</option>
+                <option value="hello">Hello World</option>
+                <option value="arithmetic">Arithmetic Operations</option>
+                <option value="conditions">Conditional Statements</option>
+                <option value="loops">Loops</option>
+                <option value="functions">Functions</option>
+                <option value="invalidSyntax">Invalid Syntax · expected error</option>
+                <option value="typeMismatch">Type Mismatch · expected error</option>
+              </select>
+            </label>
+            <button id="load-example" class="button button-secondary" type="button">Load example</button>
+            <button id="clear-button" class="button button-quiet" type="button" aria-label="Clear editor">Clear</button>
+            <button id="reset-button" class="button button-quiet" type="button">Reset</button>
+            <button id="analyze-button" class="button button-secondary" type="button" disabled>
+              <span class="analyze-icon" aria-hidden="true">⌕</span>
+              <span>Analyze</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+            <button id="compile-button" class="button button-primary" type="button" disabled>
+              <span class="compile-icon" aria-hidden="true">▶</span>
+              <span id="compile-label">Compile</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <p id="example-description" class="example-description" hidden></p>
+
+        <div class="workspace-grid">
+          <section class="editor-pane" aria-labelledby="editor-heading">
+            <div class="pane-heading">
+              <h2 id="editor-heading">Source editor</h2>
+              <span class="editor-mode">MINILANG <span>·</span> C++20 BACKEND</span>
+            </div>
+            <div class="editor-frame">
+              <div id="line-numbers" class="line-numbers" aria-hidden="true"></div>
+              <div class="editor-surface">
+                <pre class="syntax-layer" aria-hidden="true"><code id="highlighted-source"></code></pre>
+                <textarea id="source-editor" aria-label="MiniLang source code"
+                  autocapitalize="off" autocomplete="off" autocorrect="off"
+                  spellcheck="false" wrap="off" aria-describedby="editor-hint">let greeting: string = "Hello, world!";
+print(greeting);</textarea>
+              </div>
+            </div>
+            <div class="editor-footer">
+              <span id="editor-hint"><span class="ready-dot"></span> MiniLang · execution disabled</span>
+              <span class="shortcut-hint"><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> to compile</span>
+              <span id="character-count">0 chars</span>
+            </div>
+          </section>
+
+          <section class="results-pane" aria-label="Compilation results">
+            <div class="results-heading">
+              <div>
+                <h2>Compiler output</h2>
+                <p id="compile-status" data-state="idle" aria-live="polite">Ready to compile</p>
+              </div>
+              <button id="copy-output" class="copy-button" type="button" disabled>
+                <span aria-hidden="true">▣</span> Copy compiler output
+              </button>
+            </div>
+            <div class="tab-strip" role="tablist" aria-label="Compiler result views">
+              <button id="tab-output" class="result-tab is-active" type="button" role="tab"
+                aria-selected="true" aria-controls="panel-output" data-tab="output">Output</button>
+              <button id="tab-tokens" class="result-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-tokens" data-tab="tokens">Tokens</button>
+              <button id="tab-ast" class="result-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-ast" data-tab="ast">AST</button>
+              <button id="tab-semantic" class="result-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-semantic" data-tab="semantic">Semantic Analysis</button>
+              <button id="tab-ir" class="result-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-ir" data-tab="ir">IR</button>
+              <button id="tab-c" class="result-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-c" data-tab="c">Generated C</button>
+              <button id="tab-diagnostics" class="result-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-diagnostics" data-tab="diagnostics">Diagnostics</button>
+            </div>
+
+            <div class="result-content">
+              <section id="panel-output" class="result-panel" role="tabpanel" aria-labelledby="tab-output">
+                <div id="output-content" class="empty-state">
+                  <span class="empty-icon" aria-hidden="true">⌁</span>
+                  <strong>Your compiler report appears here</strong>
+                  <p>Compile source to inspect results returned by the MiniCC backend.</p>
+                </div>
+              </section>
+              <section id="panel-tokens" class="result-panel" role="tabpanel" aria-labelledby="tab-tokens" hidden>
+                <div class="panel-caption">LEXER <span>·</span> backend token stream</div>
+                <div id="tokens-content" class="table-wrap"><p class="empty-copy">Compile a program to inspect its tokens.</p></div>
+              </section>
+              <section id="panel-ast" class="result-panel" role="tabpanel" aria-labelledby="tab-ast" hidden>
+                <div class="panel-caption">PARSER <span>·</span> abstract syntax tree</div>
+                <pre id="ast-content" class="code-output empty-copy">Compile a program to inspect its AST.</pre>
+              </section>
+              <section id="panel-semantic" class="result-panel" role="tabpanel" aria-labelledby="tab-semantic" hidden>
+                <div class="panel-caption">SEMANTIC ANALYSIS <span>·</span> analyzer status</div>
+                <span id="semantic-status" class="semantic-status" hidden></span>
+                <pre id="semantic-content" class="code-output empty-copy">Compile a program to inspect semantic analysis.</pre>
+              </section>
+              <section id="panel-ir" class="result-panel" role="tabpanel" aria-labelledby="tab-ir" hidden>
+                <div class="panel-caption">INTERMEDIATE REPRESENTATION <span>·</span> three-address style</div>
+                <pre id="ir-content" class="code-output empty-copy">Compile a program to inspect its IR.</pre>
+              </section>
+              <section id="panel-c" class="result-panel" role="tabpanel" aria-labelledby="tab-c" hidden>
+                <div class="panel-caption panel-caption-action">
+                  <span>C BACKEND <span>·</span> generated source, not executed</span>
+                  <button id="copy-c" class="copy-button" type="button" disabled>
+                    <span aria-hidden="true">▣</span> Copy C
+                  </button>
+                </div>
+                <pre id="c-content" class="code-output empty-copy">Compile a valid program to inspect generated C.</pre>
+              </section>
+              <section id="panel-diagnostics" class="result-panel" role="tabpanel" aria-labelledby="tab-diagnostics" hidden>
+                <div class="panel-caption">DIAGNOSTICS <span>·</span> compiler-reported source locations</div>
+                <div id="diagnostics-content"><p class="empty-copy">Compile a program to inspect diagnostics.</p></div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="pipeline page-wrap" aria-label="MiniCC compilation pipeline">
+        <p class="eyebrow">THE COMPILATION PIPELINE</p>
+        <div class="pipeline-track">
+          <span>MiniLang</span><i aria-hidden="true">→</i><span>Lexer</span><i aria-hidden="true">→</i>
+          <span>Parser</span><i aria-hidden="true">→</i><span>Semantic</span><i aria-hidden="true">→</i>
+          <span>IR</span><i aria-hidden="true">→</i><span>C code</span>
+        </div>
+        <p class="pipeline-note">The API returns generated C for inspection; this playground never runs submitted code.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer page-wrap">
+      <span>MiniCC <i>/</i> an educational C++20 compiler</span>
+      <div>
+        <a href="https://github.com/whoisarnab/compiler" target="_blank" rel="noopener noreferrer">Source repository ↗</a>
+      </div>
+    </footer>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="live-announcer" class="sr-only" aria-live="polite"></div>
+  </div>
+</body>
+</html>
